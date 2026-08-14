@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Users · Smart Attendance{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:16px;">User Management</h1>
+<div class="card">
+  <h2>Add User</h2>
+  <form method="post" action="{{ url_for('add_user') }}">
+    <div class="form-grid">
+      <div class="form-row"><label>Username</label><input type="text" name="username" required></div>
+      <div class="form-row"><label>Password</label><input type="password" name="password" required></div>
+      <div class="form-row"><label>Name</label><input type="text" name="name" required></div>
+      <div class="form-row"><label>Role</label>
+        <select name="role">
+          <option value="admin">Admin</option>
+          <option value="teacher" selected>Teacher</option>
+          <option value="student">Student</option>
+          <option value="parent">Parent</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Class (for teacher/student/parent)</label><input type="text" name="class"></div>
+      <div class="form-row"><label>Section</label><input type="text" name="section"></div>
+    </div>
+    <button class="btn" type="submit">Create User</button>
+  </form>
+</div>
+<div class="card">
+  <h2>Users</h2>
+  <table>
+    <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Class</th><th>Section</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.username }}</td><td>{{ u.name }}</td>
+      <td><span class="badge role">{{ u.role }}</span></td>
+      <td>{{ u.class or '—' }}</td><td>{{ u.section or '—' }}</td>
+      <td>
+        {% if u.username != 'admin' %}
+        <form method="post" action="{{ url_for('remove_user', user_id=u.id) }}" style="display:inline;" onsubmit="return confirm('Delete user?');">
+          <button class="btn danger small" type="submit">Delete</button>
+        </form>
+        {% else %}<span class="muted">protected</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

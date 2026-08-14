@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sign In · Smart Attendance{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <h1>Smart Attendance</h1>
+  <p class="sub">Sign in to manage attendance.</p>
+  <div class="card">
+    <form method="post">
+      <div class="form-row">
+        <label>Username</label>
+        <input type="text" name="username" required autofocus>
+      </div>
+      <div class="form-row">
+        <label>Password</label>
+        <input type="password" name="password" required>
+      </div>
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+  </div>
+  <p class="muted" style="margin-top:12px;">Default admin: <strong>admin</strong> / <strong>admin123</strong></p>
+</div>
+{% endblock %}

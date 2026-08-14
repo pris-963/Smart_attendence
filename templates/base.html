@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Smart Attendance{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if session.get('user_id') %}
+<header class="nav">
+  <div class="brand">Smart Attendance</div>
+  <nav>
+    <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">Dashboard</a>
+    <a href="{{ url_for('students') }}" class="{{ 'active' if request.endpoint == 'students' else '' }}">Students</a>
+    {% if session.role in ('admin','teacher') %}
+      <a href="{{ url_for('attendance') }}" class="{{ 'active' if request.endpoint == 'attendance' else '' }}">Mark Attendance</a>
+      <a href="{{ url_for('auto_attendance') }}" class="{{ 'active' if request.endpoint == 'auto_attendance' else '' }}">Auto Recognize</a>
+      <a href="{{ url_for('subjects') }}" class="{{ 'active' if request.endpoint == 'subjects' else '' }}">Subjects</a>
+    {% endif %}
+    <a href="{{ url_for('reports_view') }}" class="{{ 'active' if request.endpoint == 'reports_view' else '' }}">Reports</a>
+    <a href="{{ url_for('leave_view') }}" class="{{ 'active' if request.endpoint == 'leave_view' else '' }}">Leave</a>
+    {% if session.role == 'admin' %}
+      <a href="{{ url_for('users') }}" class="{{ 'active' if request.endpoint == 'users' else '' }}">Users</a>
+      <a href="{{ url_for('admin_tools') }}" class="{{ 'active' if request.endpoint == 'admin_tools' else '' }}">Admin Tools</a>
+    {% endif %}
+  </nav>
+  <div class="user">
+    {{ session.name }} · <span class="badge role">{{ session.role }}</span>
+    &nbsp; <a href="{{ url_for('logout') }}">Sign out</a>
+  </div>
+</header>
+{% endif %}
+
+<div class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<footer>Smart Attendance — local-first school attendance system</footer>
+</body>
+</html>

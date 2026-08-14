@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Auto Recognize · Smart Attendance{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:16px;">Automated Attendance (Face Recognition)</h1>
+
+<div class="card">
+  <form method="get" class="filters">
+    <div class="field"><label>Class</label><input type="text" name="class" value="{{ sel_class or '' }}"></div>
+    <div class="field"><label>Section</label><input type="text" name="section" value="{{ sel_section or '' }}"></div>
+    <div class="field"><label>Date</label><input type="date" name="date" value="{{ date }}"></div>
+    <button class="btn" type="submit">Load</button>
+  </form>
+</div>
+
+{% if sel_class and sel_section %}
+<div class="card">
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="class" value="{{ sel_class }}">
+    <input type="hidden" name="section" value="{{ sel_section }}">
+    <input type="hidden" name="date" value="{{ date }}">
+    <div class="form-row">
+      <label>Subject</label>
+      <select name="subject">
+        <option value="">— General —</option>
+        {% for sub in subjects %}<option value="{{ sub.name }}">{{ sub.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-row"><label>Class Photo</label><input type="file" name="photo" accept="image/*"></div>
+    <div class="form-row">
+      <button class="btn" type="submit" name="capture" value="upload">Recognize Faces</button>
+    </div>
+  </form>
+</div>
+
+{% if annotated %}
+<div class="card">
+  <h2>Recognized Faces</h2>
+  <img src="{{ url_for('static', filename=annotated.replace('static/','').replace('\\','/')) }}" style="max-width:100%;border-radius:8px;">
+  {% if matched %}
+  <div style="margin-top:12px;">
+    {% for m in matched %}
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+      {% if m.id is not none %}
+      <span class="badge present">{{ m.name }}</span>
+      <span class="muted">confidence: {{ "%.1f"|format(m.confidence) }}</span>
+      {% else %}
+      <span class="badge absent">Unknown Face</span>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <p class="muted" style="margin-top:8px;">{{ matched|length }} face(s) detected. {{ matched|selectattr('id','ne',none)|list|length }} student(s) recognized and marked present.</p>
+</div>
+{% endif %}
+
+{% if students %}
+<div class="card">
+  <h2>Students in {{ sel_class }}-{{ sel_section }}</h2>
+  <p class="muted">Students with a stored face encoding can be recognized automatically. Others will be marked absent.</p>
+  <table>
+    <thead><tr><th>Roll</th><th>Name</th><th>Face Encoding</th></tr></thead>
+    <tbody>
+    {% for s in students %}
+    <tr>
+      <td>{{ s.roll_number }}</td>
+      <td>{{ s.name }}</td>
+      <td>{% if s.face_encoding %}<span class="badge present">Ready</span>{% else %}<span class="badge absent">Missing</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% else %}
+<p class="muted">Select a class and section to run face recognition.</p>
+{% endif %}
+{% endblock %}

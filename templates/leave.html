@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Leave Management · Smart Attendance{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:16px;">Leave Management</h1>
+
+{% if role in ('admin','teacher') %}
+<div class="card">
+  <h2>Submit Leave Request</h2>
+  <form method="post" action="{{ url_for('leave_create') }}">
+    <div class="form-grid">
+      <div class="form-row"><label>Student</label>
+        <select name="student_id" required>
+          {% for s in (students or []) %}{% endfor %}
+        </select>
+      </div>
+      <div class="form-row"><label>From</label><input type="date" name="from_date" required></div>
+      <div class="form-row"><label>To</label><input type="date" name="to_date" required></div>
+    </div>
+    <div class="form-row"><label>Reason</label><textarea name="reason" rows="2"></textarea></div>
+    <button class="btn" type="submit">Submit</button>
+  </form>
+  <p class="muted" style="margin-top:8px;">Tip: open a student's history page to mark leave for a specific student.</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Leave Requests</h2>
+  <form method="get" class="filters">
+    <div class="field"><label>Status</label>
+      <select name="status">
+        <option value="">All</option>
+        <option value="pending" {{ 'selected' if sel_status == 'pending' else '' }}>Pending</option>
+        <option value="approved" {{ 'selected' if sel_status == 'approved' else '' }}>Approved</option>
+        <option value="rejected" {{ 'selected' if sel_status == 'rejected' else '' }}>Rejected</option>
+      </select>
+    </div>
+    <button class="btn" type="submit">Filter</button>
+  </form>
+
+  {% if leaves %}
+  <table>
+    <thead><tr><th>Student</th><th>Class</th><th>From</th><th>To</th><th>Reason</th><th>Status</th>{% if role in ('admin','teacher') %}<th>Actions</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for l in leaves %}
+    <tr>
+      <td>{{ l.student_name }}</td><td>{{ l.class }}-{{ l.section }}</td>
+      <td>{{ l.from_date }}</td><td>{{ l.to_date }}</td><td>{{ l.reason or '—' }}</td>
+      <td><span class="badge {{ l.status }}">{{ l.status }}</span></td>
+      {% if role in ('admin','teacher') %}
+      <td>
+        {% if l.status == 'pending' %}
+        <form style="display:inline;" method="post" action="{{ url_for('leave_update', leave_id=l.id, status='approved') }}"><button class="btn success small" type="submit">Approve</button></form>
+        <form style="display:inline;" method="post" action="{{ url_for('leave_update', leave_id=l.id, status='rejected') }}"><button class="btn danger small" type="submit">Reject</button></form>
+        {% else %}<span class="muted">—</span>{% endif %}
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">No leave requests.</p>
+  {% endif %}
+</div>
+{% endblock %}

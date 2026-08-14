@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance · Smart Attendance{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:16px;">Mark Attendance (Manual)</h1>
+
+<div class="card">
+  <form method="get" class="filters">
+    <div class="field"><label>Class</label><input type="text" name="class" value="{{ sel_class or '' }}"></div>
+    <div class="field"><label>Section</label><input type="text" name="section" value="{{ sel_section or '' }}"></div>
+    <div class="field"><label>Date</label><input type="date" name="date" value="{{ date }}"></div>
+    <button class="btn" type="submit">Load</button>
+  </form>
+</div>
+
+{% if sel_class and sel_section %}
+<div class="card">
+  <form method="post" action="{{ url_for('mark_attendance_route') }}">
+    <input type="hidden" name="class" value="{{ sel_class }}">
+    <input type="hidden" name="section" value="{{ sel_section }}">
+    <input type="hidden" name="date" value="{{ date }}">
+    <div class="form-row">
+      <label>Subject</label>
+      <select name="subject">
+        <option value="">— General —</option>
+        {% for sub in subjects %}<option value="{{ sub.name }}">{{ sub.name }}</option>{% endfor %}
+      </select>
+    </div>
+    {% if students %}
+    <table>
+      <thead><tr><th>Roll</th><th>Name</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for s in students %}
+      <tr>
+        <td>{{ s.roll_number }}</td>
+        <td>{{ s.name }}</td>
+        <td>
+          <select name="status_{{ s.id }}">
+            <option value="present" {{ 'selected' if existing.get(s.id, {}).get('status') == 'present' else '' }}>Present</option>
+            <option value="absent"  {{ 'selected' if existing.get(s.id, {}).get('status') == 'absent' else '' }}>Absent</option>
+            <option value="leave"   {{ 'selected' if existing.get(s.id, {}).get('status') == 'leave' else '' }}>Leave</option>
+          </select>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="btn success" type="submit">Save Attendance</button>
+    </div>
+    {% else %}
+      <p class="empty">No students in this class/section.</p>
+    {% endif %}
+  </form>
+</div>
+{% else %}
+<p class="muted">Select a class and section to mark attendance.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Reports · Smart Attendance{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:16px;">Reports &amp; Analytics</h1>
+
+<div class="card">
+  <form method="get" class="filters">
+    <div class="field"><label>Class</label><input type="text" name="class" value="{{ sel_class or '' }}"></div>
+    <div class="field"><label>Section</label><input type="text" name="section" value="{{ sel_section or '' }}"></div>
+    <div class="field"><label>Date</label><input type="date" name="date" value="{{ date }}"></div>
+    <button class="btn" type="submit">Generate</button>
+  </form>
+</div>
+
+<div class="grid grid-3">
+  <div class="stat"><div class="label">Attendance %</div><div class="value blue">{{ pct }}%</div></div>
+  <div class="stat"><div class="label">Present</div><div class="value green">{{ counts.get('present', 0) }}</div></div>
+  <div class="stat"><div class="label">Absent</div><div class="value red">{{ counts.get('absent', 0) }}</div></div>
+</div>
+
+{% if pie %}
+<div class="card">
+  <h2>Class Distribution</h2>
+  <img src="{{ url_for('static', filename=pie.replace('static/','')) }}" alt="attendance pie" style="max-width:400px;">
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Daily Summary</h2>
+  {% if summary %}
+  <table>
+    <thead><tr><th>Class</th><th>Section</th><th>Present</th><th>Absent</th><th>Leave</th><th>Total</th><th>%</th></tr></thead>
+    <tbody>
+    {% for row in summary %}
+    <tr><td>{{ row.class }}</td><td>{{ row.section }}</td><td>{{ row.present }}</td><td>{{ row.absent }}</td><td>{{ row.leave }}</td><td>{{ row.total }}</td><td>{{ row.pct }}%</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">No data for the selected filters.</p>
+  {% endif %}
+</div>
+
+{% if role in ('admin','teacher') and summary %}
+<div class="card">
+  <h2>Export</h2>
+  <form method="post" action="{{ url_for('export_report') }}">
+    <input type="hidden" name="class" value="{{ sel_class or '' }}">
+    <input type="hidden" name="section" value="{{ sel_section or '' }}">
+    <input type="hidden" name="date" value="{{ date }}">
+    <div class="btn-row">
+      <button class="btn" name="format" value="csv">Export CSV</button>
+      <button class="btn secondary" name="format" value="excel">Export Excel</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

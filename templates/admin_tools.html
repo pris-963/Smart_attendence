@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Admin Tools · Smart Attendance{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:16px;">Admin Tools</h1>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Backup Database</h2>
+    <p class="muted">Create a timestamped copy of the SQLite database.</p>
+    <form method="post" action="{{ url_for('backup') }}">
+      <button class="btn" type="submit">Create Backup</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Restore Database</h2>
+    <p class="muted">Upload a backup file to restore. The current DB is saved as a safety copy first.</p>
+    <form method="post" action="{{ url_for('restore') }}" enctype="multipart/form-data">
+      <div class="form-row"><input type="file" name="backup_file" accept=".db,.sqlite,.sqlite3" required></div>
+      <button class="btn danger" type="submit" onclick="return confirm('Restore will overwrite the current database. Continue?');">Restore</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Existing Backups</h2>
+  {% if backups %}
+  <table>
+    <thead><tr><th>File</th><th>Download</th></tr></thead>
+    <tbody>
+    {% for b in backups %}
+    <tr><td>{{ b }}</td><td><a href="{{ url_for('download_backup', filename=b) }}" class="btn secondary small">Download</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">No backups yet.</p>{% endif %}
+</div>
+{% endblock %}
