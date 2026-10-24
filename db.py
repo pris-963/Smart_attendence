@@ -3,6 +3,7 @@
 All schema creation and data access lives here so the rest of the app stays
 thin. Uses parameterized queries throughout to avoid SQL injection.
 """
+#this is a comment
 import os
 import sqlite3
 from datetime import datetime
