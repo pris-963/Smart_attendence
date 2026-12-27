@@ -113,4 +113,4 @@ templates/          Jinja2 HTML pages
 static/             CSS, uploaded photos, charts, reports
 backups/             generated DB backups
 ```
-#
+At present there is issue in the files
